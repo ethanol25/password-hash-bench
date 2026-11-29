@@ -72,8 +72,11 @@ def handle_attack() -> None:
     mode = input("Choice [1-2]: ").strip()
 
     if mode == "1":
+        timeout_str = input("Timeout in seconds (0 for no timeout): ").strip()
+        timeout = float(timeout_str) if timeout_str else 15
+
         print("\nStarting Dictionary Attack...")
-        result = dictionary_attack(stored_hash, algorithm)
+        result = dictionary_attack(stored_hash, algorithm, timeout_sec=timeout if timeout > 0 else None)
     elif mode == "2":
         max_length_str = input("Max password length for brute force: ").strip()
         max_length = int(max_length_str) if max_length_str.isdigit() else 3
