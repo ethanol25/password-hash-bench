@@ -1,7 +1,7 @@
 import string
 from auth import register_user, auth_user, load_users
 from generator import generate_password
-from benchmark import benchmark_usability, print_benchmark_table
+from benchmark import benchmark_usability, print_benchmark_table, benchmark_argon2, print_argon2_table
 from attacks import dictionary_attack, brute_force_attack
 
 def select_algorithm() -> str:
@@ -47,6 +47,18 @@ def handle_benchmark() -> None:
     iterations = int(iter_str) if iter_str.isdigit() else 5
     results = benchmark_usability(iterations=iterations)
     print_benchmark_table(results)
+
+def handle_argon2_test() -> None:
+    iter_str = input("\nIterations per config: ").strip()
+    iterations = int(iter_str) if iter_str.isdigit() else 3
+    # Vary one setting at a time: (time, memory in KiB, threads)
+    configs = [
+        (1, 65536, 2), (2, 65536, 2), (3, 65536, 2),
+        (2, 16384, 2), (2, 65536, 2), (2, 131072, 2),
+        (2, 65536, 1), (2, 65536, 2), (2, 65536, 4),
+    ]
+    results = benchmark_argon2(configs, iterations=iterations)
+    print_argon2_table(results)
 
 def handle_attack() -> None:
     users = load_users()
@@ -106,9 +118,10 @@ def main() -> None:
         print("2. Login User")
         print("3. Benchmark Usability")
         print("4. Run Hash Attack")
-        print("5. Exit")
+        print("5. Test Argon2 Parameters")
+        print("6. Exit")
 
-        choice = input("Select option [1-5]: ").strip()
+        choice = input("Select option [1-6]: ").strip()
         if choice == "1":
             handle_register()
         elif choice == "2":
@@ -118,6 +131,8 @@ def main() -> None:
         elif choice == "4":
             handle_attack()
         elif choice == "5":
+            handle_argon2_test()
+        elif choice == "6":
             print("Exiting...")
             break
         else:
