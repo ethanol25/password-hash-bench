@@ -1,0 +1,14 @@
+add dictionary attack list (done)
+
+Testing argon paramaters
+
+make a automatic benchmark runner
+    averages data from results
+    output to csv for report
+make report, slides
+
+Advice from professor after midterm: 
+look at the research, how these encryption methods are actually measured
+study different password types
+difference time to break, how long computational resources
+

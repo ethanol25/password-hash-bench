@@ -1,0 +1,124 @@
+import string
+from auth import register_user, auth_user, load_users
+from generator import generate_password
+from benchmark import benchmark_usability, print_benchmark_table
+from attacks import dictionary_attack, brute_force_attack
+
+def select_algorithm() -> str:
+    print("\nSelect Hashing Algorithm: ")
+    print("1. SHA-256")
+    print("2. bcrypt")
+    print("3. Argon2id")
+    choice = input("Choice [1-3]: ").strip()
+    mapping = {"1": "sha256", "2": "bcrypt", "3": "argon2id"}
+    return mapping.get(choice, "argon2id")
+
+def handle_register() -> None:
+    username = input("\nEnter username: ").strip()
+    if not username:
+        print("Username cannot be empty.")
+        return
+
+    use_gen = input("Generate secure password? (y/n): ").strip().lower()
+    if use_gen == "y":
+        length_str = input("Password length").strip()
+        length = int(length_str) if length_str.isdigit() else 12
+        password = generate_password(length=length)
+        print(f"Generated password: {password}")
+    else:
+        password = input("Enter password: ").strip()
+
+    algo = select_algorithm()
+    elapsed_ms = register_user(username, password, algo)
+    print(f"User '{username}' registered with {algo} in {elapsed_ms:.2f} ms.")
+
+def handle_login() -> None:
+    username = input("\nEnter username: ").strip()
+    password = input("Enter password: ").strip()
+    is_valid, elapsed_ms, algo = auth_user(username, password)
+
+    if is_valid:
+        print(f"Login successful using {algo} in {elapsed_ms:.2f} ms.")
+    else:
+        print(f"Login failed. Time taken: {elapsed_ms:.2f} ms. Reason: {algo}")
+
+def handle_benchmark() -> None:
+    iter_str = input("\nIterations per algorithm: ").strip()
+    iterations = int(iter_str) if iter_str.isdigit() else 5
+    results = benchmark_usability(iterations=iterations)
+    print_benchmark_table(results)
+
+def handle_attack() -> None:
+    users = load_users()
+    if not users:
+        print("No users found for attack.")
+        return
+
+    print("\nAvailable Users:")
+    for u, data in users.items():
+        print(f"- {u} (Algorithm: {data['algorithm']})")
+
+    target = input("Enter target username for attack: ").strip()
+    if target not in users:
+        print("User not found.")
+        return
+
+    stored_hash = users[target]["hash"]
+    algorithm = users[target]["algorithm"]
+
+    print("\nAttack Options:")
+    print("1. Dictionary Attack")
+    print("2. Brute Force Attack")
+    mode = input("Choice [1-2]: ").strip()
+
+    if mode == "1":
+        print("\nStarting Dictionary Attack...")
+        result = dictionary_attack(stored_hash, algorithm)
+    elif mode == "2":
+        max_length_str = input("Max password length for brute force: ").strip()
+        max_length = int(max_length_str) if max_length_str.isdigit() else 3
+        timeout_str = input("Timeout in seconds (0 for no timeout): ").strip()
+        timeout = float(timeout_str) if timeout_str else 15
+
+        print("\nStarting Brute Force Attack...")
+        result = brute_force_attack(stored_hash, algorithm, max_length=max_length, charset=string.ascii_lowercase, timeout_sec=timeout if timeout > 0 else None)
+    else:
+        print("Invalid choice.")
+        return
+
+    print("\nAttack Result:")
+    print(f"Cracked: {result['cracked']}")
+    print(f"Password: {result['password']}")
+    print(f"Attempts: {result['attempts']}")
+    print(f"Time (ms): {result['time_ms']:.2f}")
+    print(f"Rate (attempts/sec): {result['rate_hps']:.2f}")
+    if "timeout" in result:
+        print(f"Timeout occurred: {result['timeout']}")
+
+    
+def main() -> None:
+    while True:
+        print("\nMenu:")
+        print("1. Register User")
+        print("2. Login User")
+        print("3. Benchmark Usability")
+        print("4. Run Hash Attack")
+        print("5. Exit")
+
+        choice = input("Select option [1-5]: ").strip()
+        if choice == "1":
+            handle_register()
+        elif choice == "2":
+            handle_login()
+        elif choice == "3":
+            handle_benchmark()
+        elif choice == "4":
+            handle_attack()
+        elif choice == "5":
+            print("Exiting...")
+            break
+        else:
+            print("Invalid choice.")
+
+if __name__ == "__main__":
+    main()
