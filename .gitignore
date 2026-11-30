@@ -1,2 +1,8 @@
 __pycache__
 data
+results_argon2_params.json
+results_meta.txt
+results_cracking.csv
+results_projection.csv
+results_throughput.csv
+results.csv
