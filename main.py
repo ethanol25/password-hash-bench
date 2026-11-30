@@ -3,6 +3,7 @@ from auth import register_user, auth_user, load_users
 from generator import generate_password
 from benchmark import benchmark_usability, print_benchmark_table, benchmark_argon2, print_argon2_table
 from attacks import dictionary_attack, brute_force_attack
+from run_benchmarks import run_all_benchmarks, write_csv
 
 def select_algorithm() -> str:
     print("\nSelect Hashing Algorithm: ")
@@ -59,6 +60,13 @@ def handle_argon2_test() -> None:
     ]
     results = benchmark_argon2(configs, iterations=iterations)
     print_argon2_table(results)
+
+def handle_full_benchmark() -> None:
+    repeats_str = input("\nRepeats per algorithm/password type: ").strip()
+    repeats = int(repeats_str) if repeats_str.isdigit() else 3
+    # Runs every algorithm against every password type and averages the results
+    rows = run_all_benchmarks(repeats=repeats)
+    write_csv(rows)
 
 def handle_attack() -> None:
     users = load_users()
@@ -119,9 +127,10 @@ def main() -> None:
         print("3. Benchmark Usability")
         print("4. Run Hash Attack")
         print("5. Test Argon2 Parameters")
-        print("6. Exit")
+        print("6. Run Full Benchmark (CSV)")
+        print("7. Exit")
 
-        choice = input("Select option [1-6]: ").strip()
+        choice = input("Select option [1-7]: ").strip()
         if choice == "1":
             handle_register()
         elif choice == "2":
@@ -133,6 +142,8 @@ def main() -> None:
         elif choice == "5":
             handle_argon2_test()
         elif choice == "6":
+            handle_full_benchmark()
+        elif choice == "7":
             print("Exiting...")
             break
         else:
